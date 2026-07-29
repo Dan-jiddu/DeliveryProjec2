@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Demo - Delivery V1 Prototype</title>
+    <!-- MODERN MOBILE-FIRST PROTOTYPE STYLING -->
+    <style>
+        :root {
+            --primary: #3b82f6; /* Modern Blue from image */
+            --primary-dark: #2563eb;
+            --success: #16a34a;
+            --dark-bg: #111827; /* Dark header bg */
+            --light-bg: #f3f4f6; /* Soft light gray bg */
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center; /* Center the phone frame on desktop */
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* --- THE MOBILE PHONE FRAME (Vercel Container) --- */
+        .phone-frame {
+            width: 100%;
+            max-width: 400px; /* Simulated Mobile Width */
+            height: 100vh; /* Simulated Mobile Height */
+            background-color: var(--light-bg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        @media (min-width: 401px) {
+            .phone-frame {
+                height: 800px; /* Fixed height on desktop */
+                margin-top: 20px;
+                border-radius: 30px; /* Rounded frame */
+                border: 12px solid #000; /* Simulated Bezel */
+            }
+        }
+
+        /* --- TOP DARK HEADER (View Switcher) --- */
+        header {
+            background-color: var(--dark-bg);
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .platform-title {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .view-switcher {
+            display: flex;
+            background-color: #374151;
+            border-radius: 8px;
+            padding: 3px;
+            justify-content: space-between;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex: 1;
+            transition: background 0.2s;
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        /* --- MAIN CONTENT AREA (Scrollable) --- */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        /* --- MODERN CARDS & FORM ELEMENTS --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: none; /* Icon-based design */
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 1.2rem;
+        }
+
+        .card input {
+            width: 100%;
+            padding: 12px 12px 12px 40px; /* Room for icon */
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #f9fafb;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        /* --- FEE DISPLAY BOX (Main Price Card) --- */
+        .fee-display-card {
+            background-color: var(--primary);
+            color: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .fee-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .fee-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            background-color: #fff;
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background-color: #f0f9ff;
+        }
+
+        /* --- ACTIVE ORDER CARDS (Customer/Rider View) --- */
+        .active-order-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge.pending { background: #fef3c7; color: #92400e; }
+        .badge.accepted { background: #dbeafe; color: #1e40af; }
+        .badge.delivered { background: #dcfce7; color: #166534; }
+
+        /* --- ADMIN METRICS --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card-small {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border);
+        }
+
+        /* --- RIDER WALLET --- */
+        .wallet-card {
+            background-color: var(--dark-bg);
+            color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- BOTTOM NAVIGATION BAR --- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            background-color: #fff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.75rem;
+            flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 2px;}
+        .nav-item.active { color: var(--primary); font-weight: 600;}
+
+    </style>
+    <!-- Icons Lib (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Main Container simulating the modern phone frame -->
+    <div class="phone-frame">
+
+        <!-- Top Dark Header: Demo Switcher -->
+        <header>
+            <span class="platform-title">Platform Demo</span>
+            <div class="view-switcher">
+                <button class="nav-btn active" onclick="switchView('customer', this)">Customer</button>
+                <button class="nav-btn" onclick="switchView('rider', this)">Rider</button>
+                <button class="nav-btn" onclick="switchView('admin', this)">Admin</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main>
+
+            <!-- 1. MODERN CUSTOMER INTERFACE -->
+            <section id="customer-view" class="view-panel active">
+                <div class="card">
+                    <h3>New Delivery Request</h3>
+                    <form id="orderForm" onsubmit="handlePlaceOrder(event)">
+                        <div class="input-group">
+                            <i class="fas fa-map-marker-alt input-icon"></i>
+                            <input type="text" id="pickup" placeholder="Set pickup point" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-location-arrow input-icon"></i>
+                            <input type="text" id="dropoff" placeholder="Set buyer address" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-box input-icon"></i>
+                            <input type="text" id="details" placeholder="Item Details (e.g., Documents)">
+                        </div>
+                        <!-- Slider Simulating Distance -->
+                        <div class="input-group" style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
+                            <span>Distance:</span>
+                            <span id="distVal">5.0 km</span>
+                            <input type="range" id="distanceSim" min="1" max="25" value="5" step="0.5" oninput="updateFeeSim()" style="width:60%; padding:0;">
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Prominent Fee Card -->
+                <div class="fee-display-card">
+                    <span class="fee-label">Estimated Delivery Fee</span>
+                    <strong class="fee-amount" id="estimatedFeeSim">₦1,000.00</strong>
+                    <button type="submit" form="orderForm" class="btn-main">Place Order Now <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <h3>Active Orders</h3>
+                <div id="customerActiveOrders">
+                    <p class="text-muted" style="font-size:0.9rem; text-align:center;">No active orders.</p>
+                </div>
+            </section>
+
+            <!-- 2. RIDER PORTAL INTERFACE -->
+            <section id="rider-view" class="view-panel">
+                <div class="wallet-card">
+                    <span>Today's Earnings</span>
+                    <strong style="font-size:1.4rem;" id="riderEarnings">₦0.00</strong>
+                </div>
+
+                <h3>Available Jobs</h3>
+                <div id="riderJobFeed">
+                    <p class="text-muted" style="font-size:0.9rem; text-align:center;">No new jobs nearby.</p>
+                </div>
+
+                <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+
+                <h3>My Active Job</h3>
+                <div id="riderActiveJob">
+                    <p class="text-muted" style="font-size:0.9rem; text-align:center;">No job accepted.</p>
+                </div>
+            </section>
+
+            <!-- 3. ADMIN DASHBOARD INTERFACE -->
+            <section id="admin-view" class="view-panel">
+                <h2>Control Panel</h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card-small">
+                        <small class="text-muted">Total Orders</small>
+                        <h3 style="margin:5px 0 0 0; font-size:1.5rem;" id="adminTotalOrders">0</h3>
+                    </div>
+                    <div class="metric-card-small">
+                        <small class="text-muted">Platform Revenue (20%)</small>
+                        <h3 style="margin:5px 0 0 0; font-size:1.1rem; color:var(--success);" id="adminRevenue">₦0.00</h3>
+                    </div>
+                </div>
+
+                <h3>Live Activity</h3>
+                <div id="adminOrderList" style="font-size:0.8rem;">
+                    <p class="text-muted" style="text-align:center;">No platform activity yet.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modern Bottom Navigation Bar (Visual Only) -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active"><i class="fas fa-shopping-bag"></i>Order</a>
+            <a href="#" class="nav-item"><i class="fas fa-list-ul"></i>Jobs</a>
+            <a href="#" class="nav-item"><i class="fas fa-chart-line"></i>Admin</a>
+            <a href="#" class="nav-item"><i class="fas fa-wallet"></i>Wallet</a>
+        </nav>
+
+    </div>
+
+    <!-- Wire up the same simulated backend JS engine -->
+    <script src="app.js"></script>
+    <script>
+        // Inline UI helper to update simulated fee
+        function updateFeeSim() {
+            const dist = document.getElementById('distanceSim').value;
+            document.getElementById('distVal').innerText = `${dist} km`;
+            
+            const base = 500;
+            const perKm = 100;
+            const fee = base + (dist * perKm);
+            
+            document.getElementById('estimatedFeeSim').innerText = `₦${fee.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+        
+        // Inline UI helper to handle view switching
+        function switchView(viewName, btnEl) {
+            // Hide all views
+            document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+            // Deactivate all buttons
+            document.querySelectorAll('.view-switcher .nav-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(`${viewName}-view`).classList.add('active');
+            // Activate button
+            btnEl.classList.add('active');
+            
+            // Re-render the active view with current state
+            if (typeof renderAllViews === 'function') {
+                renderAllViews();
+            }
+        }
+        
+        // Inline UI helper for placing order
+        function handlePlaceOrder(e) {
+            e.preventDefault();
+            // Call the engine's createOrder function
+            if (typeof createOrder === 'function') {
+                createOrder();
+            }
+        }
+    </script>
+</body>
+</html>
